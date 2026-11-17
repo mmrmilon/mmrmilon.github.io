@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PromptChamp: Building a Timed AI Image Challenge | Md. Mizanur Rahman</title>
+  <meta name="description" content="How an IT Connect game became a team competition app with server-enforced turns, a durable AI queue, and a visual judging rubric.">
+  <meta property="og:title" content="PromptChamp: Building a Timed AI Image Challenge">
+  <meta property="og:description" content="How an IT Connect game became a team competition app with server-enforced turns, a durable AI queue, and a visual judging rubric.">
+  <meta property="og:type" content="article">
+  <link rel="stylesheet" href="diary.css">
+  <style>
+    .prompt-links { display:flex; flex-wrap:wrap; gap:.75rem 1rem; align-items:center; }
+    .prompt-diagram { margin:1.6rem 0; padding:clamp(1rem,3vw,1.8rem); background:#122b3a; color:#f4fbfc; border-radius:1rem; line-height:1.5; }
+    .prompt-diagram h3 { margin:0 0 1rem; color:#a8e6de; }
+    .prompt-diagram figcaption { margin-top:1.2rem; color:#d6e7eb; font-size:.87rem; }
+    .prompt-nodes { display:grid; gap:1.3rem; padding:0; margin:0; list-style:none; }
+    .prompt-steps { grid-template-columns:repeat(3,minmax(0,1fr)); }
+    .prompt-stages { grid-template-columns:repeat(4,minmax(0,1fr)); }
+    .prompt-node { position:relative; margin:0; padding:.85rem; border:1px solid #587683; border-radius:.55rem; background:#1a3848; overflow-wrap:anywhere; min-width:0; }
+    .prompt-node strong, .prompt-node span { display:block; }
+    .prompt-node span { color:#d6e7eb; font-size:.84rem; margin-top:.24rem; }
+    .prompt-nodes .prompt-node + .prompt-node::before { content:"→"; color:#a8e6de; position:absolute; left:-1.12rem; top:calc(50% - .75rem); }
+    .prompt-stages .prompt-node:nth-child(2) { border-color:#a8e6de; }
+    @media (max-width:980px) and (min-width:801px), (max-width:650px) {
+      .prompt-stages { grid-template-columns:1fr; }
+      .prompt-stages .prompt-node + .prompt-node::before { content:"↓"; left:50%; top:-1.4rem; }
+    }
+    @media (max-width:560px) {
+      .prompt-steps { grid-template-columns:1fr; }
+      .prompt-steps .prompt-node + .prompt-node::before { content:"↓"; left:50%; top:-1.4rem; }
+    }
+  </style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="header"><div class="wrap nav"><a class="brand" href="../index.html">Md. Mizanur Rahman</a><nav aria-label="Main navigation"><a href="../index.html">Portfolio</a><a href="./">Tech Diary</a><a href="https://github.com/mmrmilon">GitHub</a></nav></div></header>
+<main id="main" class="wrap">
+  <header class="hero">
+    <p class="eyebrow">Tech Diary / Applied AI</p>
+    <h1>PromptChamp: Building a Timed AI Image Challenge</h1>
+    <p class="lead">Give every team the same image and two or three minutes to describe it. Then see how closely an AI image generator can recreate it from their words.</p>
+    <p class="meta">By Md. Mizanur Rahman · <time datetime="2026-11-17">17 November 2026</time></p>
+    <p class="prompt-links"><a class="button" href="https://promptchamp.mmizanurrahman.com/demo">Try the demo</a><a href="https://github.com/mmrmilon/promptchamp">View the source code</a></p>
+  </header>
+  <div class="layout">
+    <aside class="toc" aria-label="Article contents">
+      <strong>In this article</strong>
+      <ol><li><a href="#game">From office game to app</a></li><li><a href="#example">A sample round</a></li><li><a href="#architecture">Under the hood</a></li><li><a href="#scoring">How scoring works</a></li><li><a href="#recovery">When an AI call fails</a></li><li><a href="#workspaces">Running more than one event</a></li></ol>
+    </aside>
+    <article class="prose">
+      <section id="game">
+        <h2>From office game to app</h2>
+        <p>PromptChamp grew out of IT Connect, a monthly office event where teams take turns hosting quizzes and group activities. I wanted to make image prompting something everyone could play together. The challenge is to study a reference image, decide which visual details matter, and describe them clearly under time pressure.</p>
+        <p>The host uploads a private reference image, sets a two- or three-minute turn, and shares the event link. Teams register and choose an available lucky number. Lower numbers play first. The host calls one team at a time, and pressing <strong>Start</strong> reveals the reference and begins that team’s countdown.</p>
+        <figure class="prompt-diagram">
+          <h3>How a team plays</h3>
+          <ol class="prompt-nodes prompt-steps">
+            <li class="prompt-node"><strong>Join and draw</strong><span>Register a team and choose a lucky number for the playing order.</span></li>
+            <li class="prompt-node"><strong>Start and describe</strong><span>When called, start the turn to reveal the image and write a prompt.</span></li>
+            <li class="prompt-node"><strong>Submit and compare</strong><span>Submit before the deadline. View the recreation once it is scored.</span></li>
+          </ol>
+          <figcaption>Every team gets the same reference image. The host releases the public leaderboard after all turns and pending results are resolved.</figcaption>
+        </figure>
+      </section>
+      <section id="example">
+        <h2>A sample round</h2>
+        <p>Imagine the reference shows a red canoe in the lower left of an alpine lake, with pine trees along the shore and mist at the base of the mountains. A team might start with “a canoe on a mountain lake,” then use its remaining time to specify the composition and light.</p>
+        <blockquote class="note"><p>Wide landscape photograph of a calm alpine lake at dawn. A single red canoe sits in the lower-left foreground. Dark pine trees line both shores, and low mist softens the mountains in the distance. Cool blue light and soft reflections across the water.</p></blockquote>
+        <p>With a two-minute turn, a team that starts at 10:00:00 has until 10:02:00 to submit. A page refresh or team recovery code can restore access to the same turn and deadline. Drafts save as the team types, and the team must submit the prompt before time expires. Image generation happens after the API accepts it.</p>
+      </section>
+      <section id="architecture">
+        <h2>Under the hood</h2>
+        <p>The host dashboard, team challenge, and leaderboard are separate Vite pages built with TypeScript. They call a Netlify function for competition actions. Supabase Auth handles host accounts, and PostgreSQL stores workspace data, turns, submissions, AI jobs, and evaluations.</p>
+        <figure class="prompt-diagram">
+          <h3>How a live submission is processed</h3>
+          <ol class="prompt-nodes prompt-stages">
+            <li class="prompt-node"><strong>Team browser</strong><span>Sends the prompt and a request ID.</span></li>
+            <li class="prompt-node"><strong>Netlify API + PostgreSQL</strong><span>Checks the deadline and quotas. Commits the submission, reservation, and job.</span></li>
+            <li class="prompt-node"><strong>Background worker</strong><span>Claims jobs. Calls Cloudflare Workers AI with FLUX.1 Schnell, saves the image, then calls Gemini to judge it.</span></li>
+            <li class="prompt-node"><strong>Saved result</strong><span>The worker stores the score and feedback in PostgreSQL. The team page polls the API for the result.</span></li>
+          </ol>
+          <figcaption>The API signals the worker after the database commit. A scheduled Netlify function can wake the worker when that immediate signal fails.</figcaption>
+        </figure>
+        <p>PostgreSQL checks the saved deadline when the prompt is submitted. That keeps the deadline consistent across refreshes and devices. A request ID scoped to the event lets the API recognize a repeated submission, such as when a browser retries after losing the response. The database also enforces one accepted submission per turn.</p>
+        <p>In live mode, prompt acceptance and job creation happen in one transaction. A team can leave after acceptance and come back for the result. In demo mode, the app uses sample images and deterministic simulated scores without calling the live AI providers.</p>
+        <p class="sources">Implementation details in the <a href="https://github.com/mmrmilon/promptchamp/blob/main/server/team-api.ts">team API</a> and <a href="https://github.com/mmrmilon/promptchamp/blob/main/server/processing.ts">background worker</a>.</p>
+      </section>
+      <section id="scoring">
+        <h2>How scoring works</h2>
+        <p>Gemini compares the generated image with the reference and rates each category from 0 to 5. The server applies the rubric weights to those ratings and records a score out of 100, along with a short improvement tip.</p>
+        <div class="table-scroll"><table>
+          <caption class="meta">Illustrative score for the canoe round</caption>
+          <thead><tr><th scope="col">Category</th><th scope="col">Weight</th><th scope="col">Rating</th><th scope="col">Points</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Main subject</th><td>30%</td><td>5/5</td><td>30</td></tr>
+            <tr><th scope="row">Setting and objects</th><td>25%</td><td>4/5</td><td>20</td></tr>
+            <tr><th scope="row">Composition</th><td>20%</td><td>3/5</td><td>12</td></tr>
+            <tr><th scope="row">Lighting and color</th><td>15%</td><td>4/5</td><td>12</td></tr>
+            <tr><th scope="row">Visual style</th><td>10%</td><td>4/5</td><td>8</td></tr>
+          </tbody>
+          <tfoot><tr><th scope="row" colspan="3">Total</th><td><strong>82/100</strong></td></tr></tfoot>
+        </table></div>
+        <p>For example, a recreation might get full credit for the red canoe and lose composition points if the canoe appears in the middle. The score reflects the judge’s assessment of visual similarity. Two teams with the same score share a leaderboard rank.</p>
+      </section>
+      <section id="recovery">
+        <h2>When an AI call fails</h2>
+        <p>A worker claims each job with a time-limited lease. It must still hold the lease when it saves the result. An expired generation lease leaves the app unable to tell whether the provider already received the request. PromptChamp flags that submission for review. A host can authorize another generation, which uses another quota reservation.</p>
+        <p>Judging has a different recovery path. When the image was saved and judging failed, the host can retry scoring with that same image. Each live generation counts toward both an event cap and a workspace’s monthly allowance, including failed or uncertain calls. The saved-image retry avoids spending that allowance twice for the same image.</p>
+      </section>
+      <section id="workspaces">
+        <h2>Running more than one event</h2>
+        <p>PromptChamp now supports separate workspaces. Owners manage their workspace and invite hosts, while a platform administrator can enable live AI and set monthly allowances. New workspaces start in demo mode. Subscription billing is future work.</p>
+        <p>Reference and generated images currently live in PostgreSQL, with generated images set to expire after 30 days. Private object storage is a possible next step if image traffic grows.</p>
+        <p>For an event host, the workflow is still simple. Choose an image, call each team, then publish the results. For the application, the turn ends when the app accepts the prompt or the deadline passes. Generation, scoring, and recovery can finish independently.</p>
+        <p class="prompt-links"><a href="https://promptchamp.mmizanurrahman.com/demo">Open the PromptChamp demo</a><a href="https://github.com/mmrmilon/promptchamp">Explore PromptChamp on GitHub</a><a href="./">Back to Tech Diary</a></p>
+      </section>
+    </article>
+  </div>
+</main>
+<footer class="footer"><div class="wrap">© 2026 Md. Mizanur Rahman · Engineering notes on .NET, Azure and reliable systems.<br><a href="./">Tech Diary</a> · <a href="../index.html#contact">Get in touch</a></div></footer>
+</body>
+</html>
