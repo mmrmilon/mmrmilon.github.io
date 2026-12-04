@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jira Readiness Review: Turning Requirements into Buildable, Testable Work | Md. Mizanur Rahman</title>
+<meta name="description" content="A practical framework for AI-assisted requirement reviews, with 18 report sections, readiness decisions, domain checks, and a worked example.">
+<meta property="og:title" content="Jira Readiness Review: Turning Requirements into Buildable, Testable Work"><meta property="og:description" content="A practical framework for AI-assisted requirement reviews, with 18 report sections, readiness decisions, domain checks, and a worked example."><meta property="og:type" content="article">
+<link rel="stylesheet" href="diary.css">
+<style>
+.review-flow{margin:1.7rem 0;padding:1.5rem;border-radius:.8rem;background:#122b3a;color:#f4fbfc;line-height:1.5}
+.review-flow figcaption{font-weight:700;color:#a8e6de;margin-bottom:1.2rem}
+.flow-row{display:grid;grid-template-columns:1fr auto 1fr;gap:.8rem;align-items:center}
+.flow-box,.flow-decision{padding:1rem;border:1px solid #66818c;border-radius:.5rem;background:#1a3848;min-width:0}
+.flow-box strong,.flow-box span,.flow-decision strong,.flow-decision span{display:block}
+.flow-box span,.flow-decision span{font-size:.87rem;color:#d6e7eb;margin-top:.35rem}
+.flow-down{text-align:center;margin:.35rem 0;color:#a8e6de}
+.flow-decision{text-align:center;border-color:#a8e6de}
+.flow-branches{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:1rem}
+.branch-label{display:block;text-align:center;margin-bottom:.4rem;color:#a8e6de;font-weight:700}
+blockquote{margin-inline:0}
+@media(max-width:520px){.review-flow{padding:1rem}.flow-row{grid-template-columns:1fr}.flow-arrow{text-align:center;transform:rotate(90deg)}.flow-branches{grid-template-columns:1fr}}
+@media print{.review-flow,.flow-box,.flow-decision{background:white;color:black}.review-flow span,.review-flow figcaption,.branch-label{color:black}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="header"><div class="wrap nav"><a class="brand" href="../index.html">Md. Mizanur Rahman</a><nav aria-label="Main navigation"><a href="../index.html">Portfolio</a><a href="./">Tech Diary</a><a href="https://github.com/mmrmilon">GitHub</a></nav></div></header>
+<main id="main" class="wrap"><header class="hero">
+<p class="eyebrow">Tech Diary / AI-assisted engineering</p><h1>Jira Readiness Review: Turning Requirements into Buildable, Testable Work</h1>
+<p class="lead">A practical way to expose ambiguity, missing scenarios, and unresolved decisions before development begins.</p>
+<p class="meta">By Md. Mizanur Rahman · <time datetime="2026-12-04">4 December 2026</time></p>
+</header>
+<div class="layout"><aside class="toc" aria-label="Article contents"><strong>In this article</strong><ol><li><a href="#problem">Why readiness deserves its own review</a></li><li><a href="#workflow">From ticket context to a readiness decision</a></li><li><a href="#structure">A report that teams can compare</a></li><li><a href="#scores">Use scores to expose gaps</a></li><li><a href="#example">A worked example with leading zeros</a></li><li><a href="#domain">Make the review specific to the business</a></li><li><a href="#evaluation">Evaluate the quality of the review</a></li><li><a href="#adoption">Fit the review into refinement</a></li></ol></aside>
+<article class="prose"><section id="problem"><h2>Why readiness deserves its own review</h2>
+<p>A ticket can sound straightforward while leaving important decisions unresolved. “Validate the receiver’s bank account” gives a developer a direction, but it leaves QA asking which formats to accept, support asking what happens to existing records, and an architect asking which downstream services share the same data.</p>
+<p>I developed a Jira Readiness Review skill to make those questions visible before development starts. It reviews requirements through product, business analysis, QA, architecture, and security perspectives, producing a consistent report the team can discuss during refinement.</p>
+<p>The review examines what the team knows, what it is assuming, and what someone still needs to decide. The Product Owner and engineering team use that evidence to agree whether work can proceed.</p></section>
+<section id="workflow"><h2>From ticket context to a readiness decision</h2>
+<p>The review accepts a Jira key or URL, pasted requirements, an attached document, or a Confluence page. With the relevant connector available, a ticket review gathers the description, acceptance criteria, comments, subtasks, linked issues, parent epic, and linked Confluence material. Pasted text is reviewed as supplied.</p>
+<p>Comments matter because refinement decisions often remain there after the description has stopped changing. When a comment conflicts with an acceptance criterion, the report records the contradiction and asks which rule takes precedence. An inaccessible attachment becomes an explicit information gap.</p>
+<figure class="review-flow"><figcaption>Readiness review and clarification loop</figcaption>
+<div class="flow-row"><div class="flow-box"><strong>Gather evidence</strong><span>Ticket, comments, links, files</span></div><div class="flow-arrow" aria-hidden="true">→</div><div class="flow-box"><strong>Analyse and report</strong><span>Findings, questions, scores</span></div></div>
+<div class="flow-down" aria-hidden="true">↓</div><div class="flow-decision"><strong>Any open P1 question?</strong><span>A blocking decision prevents a positive development verdict.</span></div>
+<div class="flow-branches"><div><span class="branch-label">Yes</span><div class="flow-box"><strong>Clarify with the owner</strong><span>Update the requirement, then repeat the review.</span></div></div><div><span class="branch-label">No</span><div class="flow-box"><strong>Ready for Development</strong><span>Assess QA readiness separately against testability, data, and environment needs.</span></div></div></div>
+</figure>
+<p>Each finding receives an identifier so a question can point back to the ambiguity, missing scenario, or integration risk that prompted it. Inferred behaviour is recorded as an assumption. Unknown API contracts, configuration keys, and database procedures are marked for verification.</p></section>
+<section id="structure"><h2>A report that teams can compare</h2>
+<p>Every review follows the same 18-section structure. That makes a second review easier to compare with the first and gives each discipline a predictable place to look. A section with no relevant findings can carry a brief explanation of why it does not apply.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Section</th><th scope="col">Purpose</th></tr></thead><tbody>
+<tr><th scope="row">1. Executive Summary</th><td>Scores, risk, readiness verdicts, and confidence.</td></tr>
+<tr><th scope="row">2. Requirement Understanding</th><td>Business and user objectives, expected flow, and stated assumptions.</td></tr>
+<tr><th scope="row">3. Ambiguities</th><td>Unclear wording, its possible interpretations, and required clarification.</td></tr>
+<tr><th scope="row">4. Conflicts &amp; Contradictions</th><td>Disagreements across requirements, criteria, countries, or channels.</td></tr>
+<tr><th scope="row">5. Missing Functional Scenarios</th><td>Alternate flows, cancellation, retries, timeouts, and customer variations.</td></tr>
+<tr><th scope="row">6. Missing Negative Scenarios</th><td>Invalid, expired, duplicate, and unauthorised cases.</td></tr>
+<tr><th scope="row">7. Missing Edge Cases</th><td>Boundaries, concurrency, timezones, null values, and large datasets.</td></tr>
+<tr><th scope="row">8. Acceptance Criteria Review</th><td>Specific, measurable criteria and proposed Given/When/Then scenarios.</td></tr>
+<tr><th scope="row">9. UX &amp; User Journey Review</th><td>Messages, confirmations, accessibility, and translations.</td></tr>
+<tr><th scope="row">10. Data Validation Review</th><td>Field types, formats, lengths, required values, errors, and storage.</td></tr>
+<tr><th scope="row">11. Integration Review</th><td>Contracts, validation, timeouts, retries, fallback, and downstream effects.</td></tr>
+<tr><th scope="row">12. Security Review</th><td>Access control, sensitive data, uploads, input handling, and audit needs.</td></tr>
+<tr><th scope="row">13. Compliance Review</th><td>Questions requiring confirmation from the appropriate compliance owners.</td></tr>
+<tr><th scope="row">14. Test Coverage Suggestions</th><td>Functional, regression, integration, security, performance, and accessibility coverage.</td></tr>
+<tr><th scope="row">15. Questions for Product Owner</th><td>Prioritised P1–P3 questions linked to their findings.</td></tr>
+<tr><th scope="row">16. Development Risk Assessment</th><td>Complexity, migration, compatibility, deployment, and rollback concerns.</td></tr>
+<tr><th scope="row">17. Final Recommendation</th><td>Decision, confidence, and remaining blockers.</td></tr>
+<tr><th scope="row">18. Domain Checks</th><td>A focused checklist for the application’s business and operational context.</td></tr>
+</tbody></table></div>
+<p>The domain checks appear last in the document, but their findings must inform the final recommendation. Review depth should follow the ticket’s risk. A small presentation change may need only brief entries, while a change involving customer identity or money movement calls for more detailed investigation.</p></section>
+<section id="scores"><h2>Use scores to expose gaps</h2>
+<p>The guide defines three quality scores from 0 to 100, alongside a risk rating and a confidence score. Keeping those measures distinct helps the team interpret the outcome. A clearly written requirement can still omit failure handling, and a complete set of rules can still lack an objective test.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Measure</th><th scope="col">Question it answers</th></tr></thead><tbody>
+<tr><th scope="row">Clarity</th><td>Can developers and testers reasonably interpret the requirement the same way?</td></tr>
+<tr><th scope="row">Completeness</th><td>Are the relevant flows, fields, rules, and error outcomes specified?</td></tr>
+<tr><th scope="row">Testability</th><td>Can the acceptance criteria be verified with concrete inputs and observable results?</td></tr>
+<tr><th scope="row">Confidence</th><td>How much confidence does the reviewer have in its verdict, given the evidence it could access?</td></tr>
+<tr><th scope="row">Risk</th><td>How do potential impact and unresolved uncertainty affect delivery?</td></tr>
+</tbody></table></div>
+<p>The scoring anchors range from 0–29 for unclear intent or missing criteria to 90–100 for precise, complete, objectively verifiable requirements. The middle ranges distinguish substantial gaps from smaller omissions. These anchors support consistent discussion. They do not establish statistically calibrated predictions of delivery success.</p>
+<p><strong>Ready for Development</strong> requires all P1 questions to be resolved. <strong>Ready for QA</strong> additionally requires testable acceptance criteria and known test data and environment needs. A high average score cannot cancel an unresolved blocker.</p></section>
+<section id="example"><h2>A worked example with leading zeros</h2>
+<p>Consider an illustrative ticket, <code>DEMO-102</code>, titled “Accept bank account numbers that start with zero.” It says that a valid receiver account such as <code>0012345678</code> is rejected. This describes a symptom and a desired outcome, while leaving several implementation decisions open.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Finding</th><th scope="col">Question for the team</th></tr></thead><tbody>
+<tr><th scope="row">A1 · Format ambiguity</th><td>Which payout method and bank formats are in scope? What lengths and characters are valid?</td></tr>
+<tr><th scope="row">D1 · Data integrity</th><td>Does any layer convert the account identifier to a number and remove leading zeros?</td></tr>
+<tr><th scope="row">I1 · Integration contract</th><td>What exact value and type does the downstream provider expect?</td></tr>
+<tr><th scope="row">M1 · Existing records</th><td>How will the team identify and resolve previously saved accounts whose leading zeros may have been lost?</td></tr>
+<tr><th scope="row">Q1 · Release decision</th><td>Which answers are blocking, who owns them, and what evidence will close them?</td></tr>
+</tbody></table></div>
+<p>A proposed acceptance criterion can make the expected behaviour concrete. The Product Owner and integration owner would first confirm the assumed supported format.</p>
+<blockquote class="note"><p><strong>Given</strong> a supported bank account format accepts the ten-character value <code>0012345678</code>,<br><strong>when</strong> the user saves the receiver and the application sends the account to the provider,<br><strong>then</strong> storage, retrieval, and the outbound request preserve all ten characters, including the two leading zeros.</p></blockquote>
+<p>Additional criteria should define invalid input, provider rejection, editing an existing receiver, and any affected historical data. The review proposes these scenarios and identifies the decisions needed to approve them. An account identifier can be treated as text throughout the flow once the relevant contract is confirmed.</p></section>
+<section id="domain"><h2>Make the review specific to the business</h2>
+<p>A general review framework becomes more useful when the team adds checks grounded in its own product. For an order-management application, a change to a delivery address may affect checkout, fulfilment, notifications, invoices, and orders already in progress.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Area</th><th scope="col">Illustrative questions</th></tr></thead><tbody>
+<tr><th scope="row">Customer lifecycle</th><td>How does the change affect new users, existing users, and incomplete records?</td></tr>
+<tr><th scope="row">Business rules</th><td>Which product, region, or customer eligibility rules apply?</td></tr>
+<tr><th scope="row">Transaction flow</th><td>What happens to work already in progress when the rule changes?</td></tr>
+<tr><th scope="row">Channels</th><td>Do web, mobile, support tools, and API consumers need equivalent behaviour?</td></tr>
+<tr><th scope="row">Release behaviour</th><td>What are the configuration defaults, migration steps, compatibility constraints, and rollback expectations?</td></tr>
+</tbody></table></div>
+<p>Record each check as Impacted, Not impacted with a reason, or Unknown with a question. A feature toggle needs defined behaviour when it changes during an active journey. A new required field needs a decision for existing customers who have no value stored.</p>
+<p>Domain specialists should validate the checklist against documented product behaviour. Questions about regulatory obligations belong with the responsible specialists, who can confirm how the applicable rules affect the requirement.</p></section>
+<section id="evaluation"><h2>Evaluate the quality of the review</h2>
+<p>A useful pilot should examine whether the report helps the team make decisions. Choose a varied set of requirements and have people familiar with the product assess the findings. Record which observations are valid, which duplicate information already available, and which introduce incorrect assumptions.</p>
+<p>Producing every section demonstrates adherence to a template. Finding a valid missing scenario and helping the Product Owner resolve it demonstrates value to the team. Assess both aspects.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Measure</th><th scope="col">What to record</th></tr></thead><tbody>
+<tr><th scope="row">Finding quality</th><td>Valid gaps, false positives, and important omissions identified by human reviewers.</td></tr>
+<tr><th scope="row">Decision progress</th><td>Blocking questions resolved and corresponding updates to acceptance criteria.</td></tr>
+<tr><th scope="row">Review effort</th><td>Generation time, reading time, clarification effort, and repeated review effort.</td></tr>
+<tr><th scope="row">Consistency</th><td>Whether similar requirements receive comparable coverage and scoring explanations.</td></tr>
+</tbody></table></div>
+<p>Consider the available evidence and the range of tickets tested before drawing conclusions about accuracy or productivity. Include small fixes, integration changes, and requirements with incomplete supporting material.</p></section>
+<section id="adoption"><h2>Fit the review into refinement</h2>
+<p>Run a review before sprint commitment or before a ticket moves into development. Ask the Product Owner, developer, and QA representative to examine the P1 questions first, resolve them in the ticket, and then repeat the review against the updated evidence.</p>
+<p>The guide saves the detailed Markdown report as <code>TicketNumber_Short_Name.md</code>, with a dated filename for a repeated review. A short chat response presents the verdict, scores, risk, confidence, and blocking questions. For example, the illustrative ticket above could produce <code>DEMO-102_Preserve_Account_Leading_Zeros.md</code>.</p>
+<p>Traceable reports make it possible to follow an issue from finding to question to decision. Posting a summary back to Jira requires an explicit request and confirmation in this workflow. The requirement remains the place where agreed behaviour should be recorded.</p>
+<p>When piloting the approach, track whether reviewers find valid gaps, whether teams resolve the questions, and whether the next review reflects the changes. A readiness review earns its place when it helps developers and testers begin with shared, verifiable expectations.</p></section>
+<p class="meta" style="padding-top:1.5rem">Adapted into a general engineering framework. Ticket references, product examples, and acceptance criteria are illustrative.</p>
+<p><a href="./">Back to Tech Diary</a></p></article></div></main>
+<footer class="footer"><div class="wrap">© 2026 Md. Mizanur Rahman · Engineering notes on .NET, Azure and reliable systems.<br><a href="./">Tech Diary</a> · <a href="../index.html#contact">Get in touch</a></div></footer>
+</body></html>
