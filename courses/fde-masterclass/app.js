@@ -109,6 +109,7 @@ function week(i){
  <h2>01 / Principles</h2><p>${l.a}</p>${check(0)}
  ${flow(...l.path)}<a href="#Architecture">Explore architecture diagrams →</a>
  <h2>02 / Engineering decisions</h2><p>${l.b}</p>${check(1)}
+ <h3>Field case · ${cases[i][0]}</h3><p>${cases[i][1]}</p><p><strong>Design review</strong> · ${cases[i][2]}</p>
  <p>Read ${reading(l)}. Identify one assumption that could fail in your deployment and design a test for it.</p>
  <h2>Hands-on lab</h2><a href="#Labs">Setup & source files</a>
  <ol>${l.steps.map(s=>'<li>'+s+'</li>').join("")}</ol>
@@ -136,7 +137,7 @@ const capstone=`<article><small>Final project</small><h1>Enterprise Agentic Soft
 <p>A fictional payments team wants to turn refund-policy changes into traceable software delivery proposals. Keep customer data synthetic. No worker can merge a change or release without an authenticated reviewer.</p>
 <h2>Reference run</h2><a href="platform_demo.py" download>Download the offline Python simulation</a>
 <p>Run python platform_demo.py with Python 3.11+. The simulation uses deterministic retrieval, simulated roles and an in-memory database. It demonstrates evidence validation, stale approvals and replay. Extend it through the weekly labs for the distributed build.</p>
-<h2>Integration contract</h2><pre>POST /runs
+<p><a href="delivery.py" download>Download the six-worker supervisor</a>. Save it beside the simulation and run python delivery.py. Two parallel stages join before PR review. Inspect the review packet and rollback assertions. The demo simulates roles and deployment locally.</p><h2>Integration contract</h2><pre>POST /runs
 {"key":"PAY-7","revision":1,
  "request":"refund deadline"}
 202 {"run":"r7","state":"pending"}</pre>

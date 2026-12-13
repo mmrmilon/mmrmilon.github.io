@@ -4,5 +4,5 @@
 - [x] Develop 16 lectures, labs, assessments, interviews and readings
 - [x] Integrate capstone and diagrams
 - [x] Build dashboard and portable progress
-- [ ] Test Python, browser flows and preservation
+- [x] Test Python, browser flows and preservation
 - [ ] Publish to master and verify Pages
