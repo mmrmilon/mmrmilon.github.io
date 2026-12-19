@@ -3,10 +3,13 @@
   "version": "1.0.0",
   "description": "",
   "scripts": {
-    "test": "node --test tests/database.mjs tests/schema.mjs",
+    "test": "node --test tests/database.mjs tests/schema.mjs tests/deploy.mjs",
     "dev": "next dev",
     "build": "next build",
-    "start": "next start"
+    "start": "next start",
+    "prebuild": "node scripts/portfolio.mjs",
+    "migrate": "node scripts/migrate.mjs",
+    "predev": "node scripts/portfolio.mjs"
   },
   "private": true,
   "dependencies": {
@@ -19,9 +22,12 @@
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.6.3",
+    "@netlify/plugin-nextjs": "^5.16.13",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
+    "netlify-cli": "^27.19.0",
+    "pg": "^8.23.1",
     "prettier": "^3.10.3",
     "typescript": "^5.9.3"
   },

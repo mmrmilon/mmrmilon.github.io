@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Move your progress · Milon Engineering Academy</title>
+<link rel="stylesheet" href="style.css">
+<main>
+<h1>Continue in the academy</h1>
+<p id="message">Sign in and enroll for free to continue the masterclass.</p>
+<a hidden id="export" download="fde-progress.json">Export JSON</a>
+<p><a class="cta" href="/academy">Open academy →</a></p>
+</main>
+<script>
+try {
+ const backup = localStorage.getItem("fde-progress-v1")
+ if (backup) {
+  const link = document.getElementById("export")
+  link.href = URL.createObjectURL(new Blob([backup],{type:"application/json"}))
+  link.hidden = false
+  document.getElementById("message").textContent="We found progress in this browser. Export a backup here, then use Import JSON inside the academy after enrollment."
+ }
+} catch {
+ document.getElementById("message").textContent="Browser storage is unavailable. Enable it to export earlier work."
+}
+</script>
+</html>

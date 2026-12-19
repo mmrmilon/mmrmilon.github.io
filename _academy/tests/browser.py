@@ -1,15 +1,16 @@
+import os
 from playwright.sync_api import sync_playwright
 import json
 base = 'http://127.0.0.1:3300'
 with sync_playwright() as p:
-    b = p.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox'])
+    b = p.chromium.launch(executable_path=None if os.getenv('USE_BUNDLED_BROWSER') else '/usr/bin/chromium',args=['--no-sandbox'])
     t = b.new_page(viewport={'width':360,'height':800})
     t.set_default_timeout(6000)
     t.on('pageerror',lambda error: print(error))
     assert t.request.get(base+'/learn/lessons.js').status == 403
     assert t.request.get(base+'/api/progress').status == 403
     assert t.request.post(base+"/auth/enroll",headers={"Origin":"https://other.example"}).status==403
-    t.goto(base)
+    t.goto(base+'/academy')
     t.get_by_text('Continue with Google').click()
     t.get_by_text('Enroll for free').click()
     t.wait_for_selector('.grid a')
@@ -25,7 +26,7 @@ with sync_playwright() as p:
     assert t.evaluate('document.documentElement.scrollWidth<=innerWidth')
     other=b.new_page()
     other.set_default_timeout(6000)
-    other.goto(base)
+    other.goto(base+'/academy')
     other.get_by_text('Continue with GitHub').click()
     other.get_by_text('Open course').click()
     other.locator('.cta').click()

@@ -21,7 +21,7 @@ export async function GET(
   const { row } = await session();
   if (!row)
     return asset === "index.html"
-      ? Response.redirect(new URL("/", process.env.SITE_URL!))
+      ? Response.redirect(new URL("/academy", process.env.SITE_URL!))
       : new Response(null, { status: 403 });
   const body = await readFile(path.join(process.cwd(), "course", asset));
   return new Response(body, {

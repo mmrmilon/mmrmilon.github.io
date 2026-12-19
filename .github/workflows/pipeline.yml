@@ -1,0 +1,148 @@
+name: Portfolio and academy CI/CD
+
+on:
+  push:
+    branches: [master, feature/academy-v1]
+  pull_request:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: academy-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+defaults:
+  run:
+    working-directory: _academy
+
+env:
+  NETLIFY_TELEMETRY_DISABLED: '1'
+  NEXT_TELEMETRY_DISABLED: '1'
+
+jobs:
+  checks:
+    name: Netlify build and integration tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: academy_ci
+          POSTGRES_USER: academy
+          POSTGRES_PASSWORD: disposable-ci-password
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U academy -d academy_ci"
+          --health-interval 5s --health-timeout 5s --health-retries 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: _academy/package-lock.json
+      - run: npm ci
+      - name: Test migrations, row security, settings and backup compatibility
+        env:
+          CI_PG_URL: postgresql://academy:disposable-ci-password@127.0.0.1:5432/academy_ci
+        run: npm test
+      - name: Package Netlify functions and verify portfolio assets
+        run: |
+          npx --no-install netlify build --offline --context production
+          cmp ../index.html .netlify/static/index.html
+          diff -qr ../techdiary .netlify/static/techdiary
+          test -f .netlify/functions-internal/___netlify-server-handler/course/lessons.js
+          test ! -e .netlify/static/courses/fde-masterclass/lessons.js
+      - name: Verify sign-in, enrollment and progress with a local provider
+        env:
+          USE_BUNDLED_BROWSER: '1'
+        run: |
+          python3 -m venv "$RUNNER_TEMP/academy"
+          source "$RUNNER_TEMP/academy/bin/activate"
+          pip install playwright==1.62.0
+          playwright install --with-deps chromium
+          sh tests/serve.sh &
+          server=$!
+          trap 'kill "$server" || true' EXIT
+          curl -fsS --retry 12 --retry-connrefused --retry-delay 1 http://127.0.0.1:3300/academy >/dev/null
+          python tests/browser.py
+
+  deploy:
+    name: Deploy production
+    needs: checks
+    if: github.ref == 'refs/heads/master' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    environment: production
+    concurrency:
+      group: academy-production
+      cancel-in-progress: false
+    steps:
+      - name: Check production configuration
+        id: config
+        working-directory: .
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
+          DATABASE_URL: ${{ secrets.PRODUCTION_DATABASE_URL }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+          PUBLIC_APP_URL: ${{ vars.PUBLIC_APP_URL }}
+        run: |
+          for key in NETLIFY_AUTH_TOKEN NETLIFY_SITE_ID DATABASE_URL SUPABASE_URL SUPABASE_PUBLISHABLE_KEY PUBLIC_APP_URL; do
+            if [[ -z "${!key}" ]]; then
+              echo "::warning::Deployment skipped. Missing production configuration."
+              echo '### Deployment skipped — see _academy/README.md for production settings.' >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+          done
+          echo "configured=true" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        if: steps.config.outputs.configured == 'true'
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        if: steps.config.outputs.configured == 'true'
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: _academy/package-lock.json
+      - if: steps.config.outputs.configured == 'true'
+        run: npm ci
+      - name: Synchronize production function settings
+        if: steps.config.outputs.configured == 'true'
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
+          PUBLIC_APP_URL: ${{ vars.PUBLIC_APP_URL }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+        run: node scripts/sync-runtime.mjs
+      - name: Apply pending Supabase PostgreSQL migrations
+        if: steps.config.outputs.configured == 'true'
+        env:
+          DATABASE_URL: ${{ secrets.PRODUCTION_DATABASE_URL }}
+          SUPABASE_DB_CA: ${{ secrets.SUPABASE_DB_CA }}
+        run: npm run migrate
+      - name: Build and publish Next.js, functions and static portfolio
+        if: steps.config.outputs.configured == 'true'
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
+        run: npx --no-install netlify deploy --prod --context production --message "GitHub Actions $GITHUB_SHA"
+      - name: Smoke test production
+        if: steps.config.outputs.configured == 'true'
+        env:
+          ORIGIN: ${{ vars.PUBLIC_APP_URL }}
+        run: |
+          for route in / /techdiary/ /courses/ /academy; do
+            curl -fsSL --retry 4 "$ORIGIN$route" >/dev/null
+          done
+          curl -fsS --retry 4 "$ORIGIN/api/me" | jq -e '.status == "guest"'
+          test "$(curl -sS -o /dev/null -w '%{http_code}' "$ORIGIN/learn/lessons.js")" = 403

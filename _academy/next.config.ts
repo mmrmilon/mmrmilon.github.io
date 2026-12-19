@@ -1,4 +1,10 @@
 export default {
+  skipTrailingSlashRedirect: true,
+  async rewrites() {
+    return ["/", "/techdiary/", "/courses/", "/courses/fde-masterclass/"].map(
+      (source) => ({ source, destination: source + "index.html" }),
+    );
+  },
   outputFileTracingIncludes: { "/learn/*": ["./course/**/*"] },
   async headers() {
     return [

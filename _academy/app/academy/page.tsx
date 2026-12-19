@@ -38,7 +38,7 @@ export default function Home() {
         {me.status === "member" || me.status === "enrolled" ? (
           <Action id="logout">Sign out</Action>
         ) : (
-          <a href="https://mmrmilon.github.io/">Portfolio ↗</a>
+          <a href="/">Portfolio ↗</a>
         )}
       </header>
       <main>
@@ -69,7 +69,7 @@ export default function Home() {
           {me.status === "loading" && "Checking your session…"}
           {me.status === "error" && (
             <p>
-              Account unavailable. <a href="/">Retry</a>
+              Account unavailable. <a href="/academy">Retry</a>
             </p>
           )}
           {me.status === "setup" && (
