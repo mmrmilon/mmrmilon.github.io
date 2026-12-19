@@ -135,6 +135,10 @@ export default function Home() {
             </div>
           ))}
         </div>
+        <nav className="privacy-links" aria-label="Privacy">
+          <a href="/privacy-policy">Privacy Policy</a>
+          <a href="/privacy-policy#deletion">Account deletion</a>
+        </nav>
       </footer>
     </>
   );

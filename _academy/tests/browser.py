@@ -11,6 +11,11 @@ with sync_playwright() as p:
     assert t.request.get(base+'/api/progress').status == 403
     assert t.request.post(base+"/auth/enroll",headers={"Origin":"https://other.example"}).status==403
     t.goto(base+'/academy')
+    t.get_by_role("link", name="Privacy Policy", exact=True).click()
+    assert t.url == base+"/privacy-policy"
+    assert "Supabase Auth" in t.locator("main").inner_text()
+    assert t.evaluate("document.documentElement.scrollWidth<=innerWidth")
+    t.get_by_text("Back to the academy").click()
     t.get_by_text('Continue with Google').click()
     t.get_by_text('Enroll for free').click()
     t.wait_for_selector('.grid a')

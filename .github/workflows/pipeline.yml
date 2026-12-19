@@ -141,7 +141,7 @@ jobs:
         env:
           ORIGIN: ${{ vars.PUBLIC_APP_URL }}
         run: |
-          for route in / /techdiary/ /courses/ /academy; do
+          for route in / /techdiary/ /courses/ /academy /privacy-policy; do
             curl -fsSL --retry 4 "$ORIGIN$route" >/dev/null
           done
           curl -fsS --retry 4 "$ORIGIN/api/me" | jq -e '.status == "guest"'
