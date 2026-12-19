@@ -1,0 +1,133 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: auto;
+  padding: 0 6vw 4rem;
+  max-width: 1450px;
+  color: #eef7ff;
+  background:
+    radial-gradient(ellipse at 20% 28%, #153747, transparent 55%), #091622;
+  font:
+    1rem/1.6 system-ui,
+    sans-serif;
+}
+header,
+main,
+.stats,
+.path {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+header {
+  padding: 1.6rem 0;
+  border-bottom: 1px solid #375061;
+}
+main {
+  padding: clamp(3rem, 8vw, 8rem) 0;
+  gap: 3rem;
+}
+section {
+  flex: 1 1 470px;
+}
+aside {
+  flex: 1 1 310px;
+  max-width: 440px;
+  min-width: 0;
+  border-radius: 20px;
+  padding: clamp(1.4rem, 3vw, 2.6rem);
+  background: #142837;
+  border: 1px solid #345265;
+  box-shadow: 0 20px 60px #0012;
+  overflow-wrap: anywhere;
+}
+small,
+span,
+a {
+  color: #88ead2;
+  font-weight: 650;
+}
+small {
+  letter-spacing: 0.13em;
+}
+a {
+  text-underline-offset: 4px;
+}
+h1,
+h2,
+h3 {
+  line-height: 1.09;
+  letter-spacing: -0.045em;
+}
+h1 {
+  font-size: clamp(2.5rem, 5.4vw, 5.7rem);
+  margin: 0.4em 0;
+}
+h2 {
+  font-size: 2rem;
+}
+p,
+summary {
+  color: #bad0da;
+}
+section p {
+  max-width: 52ch;
+  font-size: 1.15rem;
+}
+.stats {
+  justify-content: flex-start;
+  gap: 1.5rem;
+  margin-top: 2rem;
+}
+button,
+.primary {
+  display: block;
+  border: 1px solid #598393;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 650;
+  width: 100%;
+  border-radius: 9px;
+  padding: 0.8rem;
+  text-decoration: none;
+  text-align: center;
+  margin: 1rem 0;
+}
+aside form:first-of-type button,
+.primary {
+  background: #91edd7;
+  color: #092432;
+}
+header button {
+  margin: 0;
+  padding: 0.35rem 0.9rem;
+}
+button,
+summary {
+  cursor: pointer;
+}
+button:hover,
+.primary:hover {
+  filter: brightness(1.12);
+}
+progress {
+  width: 100%;
+  accent-color: #88ead2;
+}
+hr,
+.path {
+  border: 0;
+  border-top: 1px solid #375061;
+  margin: 1.5rem 0;
+}
+.path div {
+  flex: 1 1 180px;
+  padding-top: 1rem;
+}
+.path h3 {
+  margin: 0.5rem 0;
+}

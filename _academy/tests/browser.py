@@ -1,0 +1,52 @@
+from playwright.sync_api import sync_playwright
+import json
+base = 'http://127.0.0.1:3300'
+with sync_playwright() as p:
+    b = p.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox'])
+    t = b.new_page(viewport={'width':360,'height':800})
+    t.set_default_timeout(6000)
+    t.on('pageerror',lambda error: print(error))
+    assert t.request.get(base+'/learn/lessons.js').status == 403
+    assert t.request.get(base+'/api/progress').status == 403
+    assert t.request.post(base+"/auth/enroll",headers={"Origin":"https://other.example"}).status==403
+    t.goto(base)
+    t.get_by_text('Continue with Google').click()
+    t.get_by_text('Enroll for free').click()
+    t.wait_for_selector('.grid a')
+    assert t.locator('.grid a').count()==16
+    assert t.request.put(base+"/api/progress",headers={"Origin":base},data={"version":2}).status==400
+    t.locator('.cta').click()
+    t.locator('textarea').fill('account note')
+    t.locator('input[type=checkbox]').first.check()
+    t.wait_for_selector('text=Saved to your account')
+    t.reload()
+    t.wait_for_selector('textarea')
+    assert t.locator('textarea').input_value()=='account note'
+    assert t.evaluate('document.documentElement.scrollWidth<=innerWidth')
+    other=b.new_page()
+    other.set_default_timeout(6000)
+    other.goto(base)
+    other.get_by_text('Continue with GitHub').click()
+    other.get_by_text('Open course').click()
+    other.locator('.cta').click()
+    assert other.locator('textarea').input_value()=='account note'
+    other.locator('textarea').fill('second device')
+    other.wait_for_selector('text=Saved to your account')
+    t.locator('textarea').fill('older edit')
+    t.wait_for_selector('text=Account or progress changed')
+    other.reload()
+    assert other.locator('textarea').input_value()=='second device'
+    with other.expect_download() as d:
+        other.locator('#backup').click()
+    backup=json.loads(d.value.path().read_text())
+    backup['weeks'][0]['notes']='imported'
+    other.on('dialog',lambda dialog:dialog.accept())
+    other.locator('#file').set_input_files(dict(name='legacy.json',mimeType='application/json',buffer=json.dumps(backup).encode()))
+    other.wait_for_selector('text=Saved to your account')
+    other.reload()
+    assert other.locator('textarea').input_value()=='imported'
+    other.get_by_text('My account').click()
+    other.get_by_text('Sign out').click()
+    other.wait_for_selector('text=Continue with Google')
+    assert other.request.get(base+'/learn/delivery.py').status==403
+    print('Browser checks passed')
