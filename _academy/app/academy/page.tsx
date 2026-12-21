@@ -1,6 +1,7 @@
 "use client";
+import { Awards, type Community } from "../community";
 import { useState, useEffect } from "react";
-type Account = {
+type Account = Community & {
   status: "loading" | "setup" | "guest" | "member" | "enrolled" | "error";
   email?: string;
   done?: number;
@@ -33,7 +34,14 @@ export default function Home() {
     <>
       <header>
         <strong>
-          <span>◈</span> Milon Engineering Academy
+          <img
+            className="mark"
+            alt=""
+            width="40"
+            height="40"
+            src="/academy-mark.png"
+          />{" "}
+          Milon Engineering Academy
         </strong>
         {me.status === "member" || me.status === "enrolled" ? (
           <Action id="logout">Sign out</Action>
@@ -91,7 +99,14 @@ export default function Home() {
             <>
               <small>YOUR ACCOUNT</small>
               <p>{me.email}</p>
-              {me.status === "member" ? (
+              {me.admin && (
+                <p>
+                  <a href="/admin">Administration →</a>
+                </p>
+              )}
+              {me.suspended ? (
+                <p>Enrollment paused. Contact the academy for access.</p>
+              ) : me.status === "member" ? (
                 <Action id="enroll">Enroll for free →</Action>
               ) : (
                 <>
@@ -105,6 +120,7 @@ export default function Home() {
                     Open course →
                   </a>
                   <a href="/learn/index.html#Dashboard">Learning dashboard</a>
+                  <Awards account={me} />
                 </>
               )}
             </>
@@ -121,6 +137,18 @@ export default function Home() {
         </aside>
       </main>
       <footer>
+        {me.coffee && (
+          <p>
+            <a
+              href={"https://buymeacoffee.com/" + me.coffee}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              ☕ Buy me a coffee ↗
+            </a>{" "}
+            · Optional support for new lessons
+          </p>
+        )}
         <small>COURSE PATH</small>
         <div className="path">
           {[

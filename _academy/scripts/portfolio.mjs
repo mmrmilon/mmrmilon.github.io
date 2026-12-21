@@ -27,3 +27,4 @@ writeFileSync(
   catalog.replace('href="fde-masterclass/"', 'href="/academy"'),
 );
 cpSync("legacy.html", "public/courses/fde-masterclass/index.html");
+cpSync("academy-mark.png","public/academy-mark.png");

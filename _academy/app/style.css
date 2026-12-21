@@ -155,3 +155,119 @@ hr,
   gap: 1rem;
   margin-top: 2rem;
 }
+.mark {
+  vertical-align: middle;
+  border-radius: 8px;
+  margin-right: 0.4rem;
+}
+.award {
+  border-top: 1px solid #375061;
+  margin-top: 1.5rem;
+}
+input:not([type="checkbox"]) {
+  display: block;
+  margin: 0.6rem 0;
+  padding: 0.75rem;
+  width: min(100%, 30rem);
+  border-radius: 8px;
+  font: inherit;
+  border: 1px solid #598393;
+  color: inherit;
+  background: #102130;
+}
+.report,
+.credential {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.report h1,
+.credential h1 {
+  font-size: clamp(2rem, 5vw, 4rem);
+}
+.numbers,
+.weeks {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 145px), 1fr));
+  gap: 1rem;
+}
+.numbers div,
+.learner {
+  padding: 1.2rem;
+  border-radius: 14px;
+  background: #142837;
+}
+.numbers strong {
+  display: block;
+  font-size: 2rem;
+  color: #88ead2;
+}
+.report h2 {
+  margin-top: 2.5rem;
+}
+.learner {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin: 1rem 0;
+}
+.learner div {
+  flex: 1 1 280px;
+  min-width: 0;
+}
+.learner p {
+  margin: 0;
+  font-size: 0.9rem;
+}
+.report button {
+  width: auto;
+  padding: 0.6rem 1rem;
+  margin: 0;
+}
+.credential {
+  max-width: 900px;
+  text-align: center;
+  margin: 4rem auto;
+  border: 1px solid #88ead2;
+  outline: 1px solid #598393;
+  outline-offset: 7px;
+  padding: clamp(1.25rem, 5vw, 4rem);
+}
+.credential small {
+  display: block;
+  margin-top: 2rem;
+}
+.credential a {
+  font-size: 0.85rem;
+}
+@media print {
+  @page {
+    size: landscape;
+    margin: 14mm;
+  }
+  header {
+    display: none;
+  }
+  body,
+  .credential,
+  .credential p,
+  .credential small,
+  .credential a {
+    background: white;
+    color: #102130;
+  }
+  body {
+    padding: 0;
+  }
+  .credential {
+    margin: 1rem auto;
+    padding: 1rem;
+    break-inside: avoid;
+  }
+  .credential h1 {
+    font-size: 32pt;
+  }
+  .credential h2 {
+    font-size: 18pt;
+  }
+}

@@ -135,6 +135,19 @@ async function start() {
       data = account.progress;
     }
     notify("Progress syncs to your account");
+    fetch("/api/me")
+      .then((r) => r.json())
+      .then(({ coffee }) => {
+        if (typeof coffee === "string" && /^[A-Za-z0-9_]{1,40}$/.test(coffee)) {
+          const link = document.createElement("a");
+          link.href = "https://buymeacoffee.com/" + coffee;
+          link.textContent = "☕ Buy me a coffee";
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          $("footer").append(link);
+        }
+      })
+      .catch(() => {});
     window.onhashchange = render;
     render();
   } catch {
@@ -308,9 +321,34 @@ function week(i) {
 }
 const weighted = () =>
   +(weights.reduce((n, x, i) => n + x * data.grades[i], 0) / 100).toFixed(2);
+function analytics() {
+  const assessed = data.weeks.filter((w) => w.done[3]);
+  const average = assessed.length
+    ? (assessed.reduce((n, w) => n + w.score, 0) / assessed.length).toFixed(1) +
+      "%"
+    : "No scores yet";
+  const finished = data.weeks.filter((w) => count(w) === 5).length;
+  const hours = data.weeks.reduce((n, w) => n + w.hours, 0);
+  return `<section><small>Learning analytics</small><h2>${finished} weeks complete</h2>
+ <p>Assessment average · ${average} across ${assessed.length} completed assessments</p>
+ <p>Study time · ${+hours.toFixed(2)} of 160 suggested hours</p>
+ <h3>Progress by phase</h3>
+ ${phases
+   .map((phase, i) => {
+     const part = data.weeks.slice(i * 4, i * 4 + 4);
+     const total = part.reduce((n, w) => n + count(w), 0);
+     return `<label>${phase} · ${total}/20<progress value="${total}" max="20"></progress></label>`;
+   })
+   .join("")}
+ <h3>Activity totals</h3>
+ ${fields.map((label, i) => `<label>${label} · ${data.weeks.filter((w) => w.done[i]).length}/16</label>`).join("")}
+ <a href="/academy">${finished === 16 ? "Manage your completion certificate" : "View certificate requirements"} →</a>
+ </section>`;
+}
 function dashboard() {
   return (
     metrics() +
+    analytics() +
     `<section><h2>Portfolio assessment · <output>${weighted()}</output>%</h2>
  <p>Enter a mark out of 100 for each category after reviewing your evidence. These weighted marks are separate from weekly practice scores and activity completion.</p>
  <div class="grid">${categories.map((c, i) => `<label>${c} (${weights[i]}%)<br><input type="number" min="0" max="100" data-grade="${i}" value="${data.grades[i]}"></label>`).join("")}</div></section>

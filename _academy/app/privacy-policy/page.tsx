@@ -78,6 +78,26 @@ export default function PrivacyPolicy() {
           deliver pages, diagnose problems and protect accounts.
         </p>
 
+        <h2>Analytics, certificates and support</h2>
+        <p>
+          Your learning dashboard summarizes the study information you record.
+          Academy administrators can see enrollment email, enrollment and last
+          save dates, access status, completion counts by week and certificate
+          status to manage access and understand course use. The administration
+          dashboard excludes personal notes.
+        </p>
+        <p>
+          Publishing a completion certificate is optional. Anyone with its
+          unique link can see the name you choose, the course and issue date.
+          You can unpublish an active certificate from your account. Revoked
+          records are retained for administration until account deletion. Copies
+          downloaded or shared by others may remain available.
+        </p>
+        <p>
+          Optional support links open Buy Me a Coffee. That service handles your
+          payment and any information you give it under its own privacy policy.
+          Contributions do not change course access.
+        </p>
         <h2>Who processes your information</h2>
         <p>
           Google or GitHub handles your chosen sign-in. Netlify hosts the

@@ -1,6 +1,8 @@
 // Local test double for GoTrue and PostgREST. Never deployed by Next.js.
 import { createServer } from "node:http";
 const rows = new Map();
+let certificate = null;
+const code = "11111111-1111-4111-8111-123456789012";
 const id = "11111111-1111-4111-8111-111111111111";
 const user = {
   id,
@@ -40,7 +42,40 @@ createServer(async (req, res) => {
       user,
     });
   }
+  if (url.pathname === "/rest/v1/rpc/academy_verify")
+    return send(
+      certificate && JSON.parse(body).ticket === code ? certificate : null,
+    );
   if (req.headers.authorization !== "Bearer fixture") return send({}, 401);
+  if (url.pathname === "/rest/v1/rpc/academy_info")
+    return send({
+      admin: true,
+      coffee: "test",
+      certificate: certificate ? { code, revoked: false } : null,
+    });
+  if (url.pathname === "/rest/v1/rpc/academy_issue") {
+    certificate = {
+      recipient: JSON.parse(body).display_name,
+      issued: new Date().toISOString(),
+    };
+    return send(code);
+  }
+  if (url.pathname === "/rest/v1/rpc/academy_unpublish") {
+    certificate = null;
+    return send(null);
+  }
+  if (url.pathname === "/rest/v1/rpc/academy_roster")
+    return send([
+      {
+        id,
+        email: user.email,
+        active: true,
+        joined: user.created_at,
+        done: 80,
+        weeks: Array(16).fill(5),
+        certificate: "issued",
+      },
+    ]);
   if (url.pathname === "/auth/v1/user") return send(user);
   if (url.pathname === "/auth/v1/logout") return send({});
   if (url.pathname === "/rest/v1/enrollments") {

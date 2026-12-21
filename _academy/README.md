@@ -1,4 +1,4 @@
-# Milon Engineering Academy · V1.0
+# Milon Engineering Academy · V1.1
 
 Next.js 16 and TypeScript, Supabase Auth (Google and GitHub with PKCE), PostgreSQL and Netlify. The course retains its original lesson renderer, styling, 16 modules, assessments, diagrams, interview practice and two Python downloads. Versioned course files live under `course/` outside the public asset directory. Next.js checks enrollment before serving each one.
 
@@ -52,4 +52,19 @@ Run `npm test` for validation and embedded PostgreSQL tests, then `npm run build
 
 ## Boundaries
 
-The SQL policies enforce active enrollment, limit edits to the learner's own progress and prevent self-enrollment in paid courses. The course uses one JSONB snapshot per enrollment, with a revision increment on every update. This is self-reported learning progress, unsuitable as certified exam evidence. Course materials are versioned in Git. Existing public copies and repository history remain accessible. Move future restricted material to private storage before selling access. Billing, donations, certificates and administration are outside V1.0.
+The SQL policies enforce active enrollment, limit edits to the learner's own progress and prevent self-enrollment in paid courses. The course uses one JSONB snapshot per enrollment, with a revision increment on every update. This is self-reported learning progress, unsuitable as certified exam evidence. Course materials are versioned in Git. Existing public copies and repository history remain accessible. Move future restricted material to private storage before selling access. Paid subscriptions remain outside V1.1.
+
+## V1.1 · Community and completion
+
+- [x] Track learner activity by phase and activity type, with averages for completed assessments.
+- [x] Add optional completion records, printable public verification and learner unpublishing.
+- [x] Add administrator-only enrollment analytics, learner lookup, access controls and certificate revocation.
+- [x] Add optional Buy Me a Coffee configuration and update privacy disclosures.
+
+The administrator opens /admin with the existing confirmed owner account. Migration 002 resolves the unique matching email once. Authorization subsequently checks the Supabase UUID stored in academy_private.admins. If no owner matched, confirm the correct UUID under Supabase Authentication → Users, then use the SQL editor as database owner to insert that verified UUID into academy_private.admins(learner). Never grant this role from an editable user profile.
+
+Use Community support at the bottom of /admin to set the Buy Me a Coffee username. Confirm the displayed destination before saving. An empty username removes the links from both the academy and the course. No payment or donor details enter the application.
+
+Completing all five activities for each of the 16 weeks unlocks an optional certificate in /academy. The database checks completion at issuance. The named certificate is a historical, self-reported record, including imported work. A new progress import does not edit an issued record. Unpublishing invalidates the link. Administrators can revoke or reinstate records and pause or resume enrollment. Pausing hides verification while preserving learner data. Account deletion cascades to certificates and admin membership.
+
+Run the PostgreSQL 17 suite with CI_PG_URL pointing to an empty disposable local database. It tests permissions and the full certificate lifecycle. The browser suite uses fixtures only. Production smoke tests confirm guest access is denied to the roster.

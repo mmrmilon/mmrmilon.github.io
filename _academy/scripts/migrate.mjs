@@ -63,6 +63,14 @@ async function production() {
   try {
     await db.connect();
     await migrate(db);
+    const owner = await db.query(
+      "select exists(select from academy_private.admins) as configured",
+    );
+    console.log(
+      owner.rows[0].configured
+        ? "Academy administrator configured"
+        : "::warning::No confirmed academy owner matched. Assign the verified account in Supabase.",
+    );
   } finally {
     await db.end();
   }

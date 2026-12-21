@@ -141,8 +141,9 @@ jobs:
         env:
           ORIGIN: ${{ vars.PUBLIC_APP_URL }}
         run: |
-          for route in / /techdiary/ /courses/ /academy /privacy-policy; do
+          for route in / /techdiary/ /courses/ /academy /privacy-policy /admin /academy-mark.png; do
             curl -fsSL --retry 4 "$ORIGIN$route" >/dev/null
           done
           curl -fsS --retry 4 "$ORIGIN/api/me" | jq -e '.status == "guest"'
           test "$(curl -sS -o /dev/null -w '%{http_code}' "$ORIGIN/learn/lessons.js")" = 403
+          test "$(curl -sS -o /dev/null -w '%{http_code}' "$ORIGIN/api/community")" = 403

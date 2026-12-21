@@ -51,7 +51,27 @@ with sync_playwright() as p:
     other.wait_for_selector('text=Saved to your account')
     other.reload()
     assert other.locator('textarea').input_value()=='imported'
+    other.get_by_text('Dashboard',exact=True).first.click()
+    other.wait_for_selector("text=Learning analytics")
+    for week in backup["weeks"]:
+        week["done"]=[True]*5
+    other.locator('#file').set_input_files(dict(name='full.json',mimeType='application/json',buffer=json.dumps(backup).encode()))
+    other.wait_for_selector('text=Saved to your account')
     other.get_by_text('My account').click()
+    other.get_by_label("Certificate name").fill("Example Learner")
+    other.get_by_role("checkbox").check()
+    other.get_by_text("Publish completion record").click()
+    other.get_by_text("View or print certificate").click()
+    other.wait_for_selector("h1:text('Example Learner')")
+    url=other.url
+    assert b.new_page().request.get(url).status==200
+    other.goto(base+"/admin")
+    other.wait_for_selector("text=Weekly completion")
+    assert other.get_by_label("Buy Me a Coffee username").input_value()=="test"
+    other.goto(base+"/academy")
+    other.get_by_text("Unpublish certificate").click()
+    other.wait_for_selector("text=Publish completion record")
+    assert other.request.get(url).status==404
     other.get_by_text('Sign out').click()
     other.wait_for_selector('text=Continue with Google')
     assert other.request.get(base+'/learn/delivery.py').status==403
